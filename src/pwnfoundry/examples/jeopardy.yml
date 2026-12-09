@@ -1,0 +1,28 @@
+# Pwnfoundry - jeopardy CTF
+# Build with: pwnfoundry build pwnfoundry.yml
+name: demo-jeopardy
+type: jeopardy
+
+# Same seed = same CTF (picked modules, flags, secrets). Remove it for a random one.
+seed: 1337
+flag_format: "PWNF{$token}"
+
+# Challenges are exposed on base_port, base_port+1, ...
+host: localhost
+base_port: 10000
+
+# Extra module directories, relative to this file
+# module_paths: [./my-modules]
+
+challenges:
+  # a fixed module
+  - module: web/sqli-login
+    points: 150
+  # random picks among matching modules
+  - pick:
+      category: web
+      difficulty: easy
+      count: 2
+
+export:
+  ctfd: true   # writes ctfd/<challenge>/challenge.yml for ctfcli
