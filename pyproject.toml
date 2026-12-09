@@ -32,3 +32,5 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+# modules are vulnerable on purpose: don't lint them
+extend-exclude = ["src/pwnfoundry/library"]

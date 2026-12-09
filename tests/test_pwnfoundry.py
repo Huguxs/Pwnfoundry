@@ -1,0 +1,117 @@
+import json
+from pathlib import Path
+
+import pytest
+import yaml
+from typer.testing import CliRunner
+
+from pwnfoundry.cli import EXAMPLES, app
+from pwnfoundry.config import CTFConfig, load_config
+from pwnfoundry.modules import discover
+from pwnfoundry.resolver import ResolveError, resolve
+
+runner = CliRunner()
+
+
+@pytest.fixture(scope="module")
+def registry():
+    return discover()
+
+
+def make_cfg(**kw) -> CTFConfig:
+    base = {"name": "t", "type": "jeopardy", "challenges": [{"module": "web/sqli-login"}]}
+    return CTFConfig.model_validate(base | kw)
+
+
+def test_builtin_modules_load(registry):
+    assert {"web/sqli-login", "web/lfi-viewer", "web/cmdi-ping", "linux/suid-find"} <= set(
+        registry
+    )
+    assert registry["web/cmdi-ping"].types == ["jeopardy", "boot2root"]
+    assert registry["linux/suid-find"].types == ["boot2root"]
+
+
+def test_examples_are_valid():
+    for path in EXAMPLES.glob("*.yml"):
+        load_config(path)
+
+
+def test_same_seed_same_ctf(registry):
+    cfg = make_cfg(challenges=[{"pick": {"category": "web", "count": 2}}])
+    a = resolve(cfg, registry, seed=1)
+    b = resolve(cfg, registry, seed=1)
+    assert [(c.module.id, c.flag) for c in a] == [(c.module.id, c.flag) for c in b]
+
+
+def test_flags_differ_between_seeds(registry):
+    cfg = make_cfg()
+    assert resolve(cfg, registry, 1)[0].flag != resolve(cfg, registry, 2)[0].flag
+    assert resolve(cfg, registry, 1)[0].flag.startswith("PWNF{")
+
+
+def test_pick_never_duplicates_fixed_module(registry):
+    cfg = make_cfg(
+        challenges=[{"module": "web/sqli-login"}, {"pick": {"category": "web", "count": 2}}]
+    )
+    ids = [c.module.id for c in resolve(cfg, registry, 3)]
+    assert len(ids) == len(set(ids)) == 3
+
+
+def test_pick_too_many(registry):
+    cfg = make_cfg(challenges=[{"pick": {"category": "web", "count": 99}}])
+    with pytest.raises(ResolveError, match="only"):
+        resolve(cfg, registry, 1)
+
+
+def test_type_mismatch(registry):
+    cfg = make_cfg(challenges=[{"module": "linux/suid-find"}])
+    with pytest.raises(ResolveError, match="does not support"):
+        resolve(cfg, registry, 1)
+
+
+def test_boot2root_orders_stages_and_needs_foothold(registry):
+    cfg = make_cfg(
+        type="boot2root",
+        challenges=[{"module": "linux/suid-find"}, {"module": "web/cmdi-ping"}],
+    )
+    assert [c.module.meta.stage for c in resolve(cfg, registry, 1)] == ["foothold", "privesc"]
+    with pytest.raises(ResolveError, match="foothold"):
+        resolve(make_cfg(type="boot2root", challenges=[{"module": "linux/suid-find"}]),
+                registry, 1)
+
+
+def test_build_jeopardy(tmp_path: Path):
+    out = tmp_path / "out"
+    res = runner.invoke(app, ["build", str(EXAMPLES / "jeopardy.yml"), "-o", str(out)])
+    assert res.exit_code == 0, res.output
+
+    compose = yaml.safe_load((out / "compose.yml").read_text())
+    assert len(compose["services"]) == 3
+    solutions = json.loads((out / "solutions.json").read_text())
+    flag = solutions["web/sqli-login"]["flag"]
+
+    app_py = (out / "challenges/web-sqli-login/app.py").read_text()
+    assert flag in app_py
+    compile(app_py, "app.py", "exec")  # the rendered template is valid Python
+    assert "{{" in app_py  # Flask's own template syntax survived rendering
+
+    ctfd = yaml.safe_load((out / "ctfd/web-sqli-login/challenge.yml").read_text())
+    assert ctfd["flags"] == [flag] and ctfd["value"] == 150
+    assert ctfd["connection_info"].startswith("http://localhost:100")
+
+
+def test_build_boot2root(tmp_path: Path):
+    out = tmp_path / "out"
+    res = runner.invoke(app, ["build", str(EXAMPLES / "boot2root.yml"), "-o", str(out)])
+    assert res.exit_code == 0, res.output
+
+    playbook = yaml.safe_load((out / "ansible/playbook.yml").read_text())
+    roles = [r["role"] for r in playbook[0]["roles"]]
+    assert roles == ["web_cmdi_ping", "linux_suid_find"]
+    assert (out / "ansible/roles/web_cmdi_ping/files/app.py").is_file()
+    assert (out / "Vagrantfile").is_file()
+
+
+def test_build_refuses_existing_output(tmp_path: Path):
+    res = runner.invoke(app, ["build", str(EXAMPLES / "jeopardy.yml"), "-o", str(tmp_path)])
+    assert res.exit_code == 1

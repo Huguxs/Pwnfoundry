@@ -6,7 +6,7 @@ import json
 import secrets
 import shutil
 from pathlib import Path
-from typing import Annotated, Optional
+from typing import Annotated
 
 import typer
 from rich.console import Console
@@ -28,7 +28,7 @@ err = Console(stderr=True)
 EXAMPLES = Path(__file__).parent / "examples"
 
 ModulePathOpt = Annotated[
-    Optional[list[Path]],
+    list[Path] | None,
     typer.Option("--modules", "-m", help="Extra module directory (repeatable)."),
 ]
 
@@ -65,9 +65,9 @@ def _print_plan(cfg: CTFConfig, challenges: list[Challenge], seed: int) -> None:
 
 @app.command("list")
 def list_modules(
-    category: Annotated[Optional[str], typer.Option(help="Only this category.")] = None,
+    category: Annotated[str | None, typer.Option(help="Only this category.")] = None,
     ctf_type: Annotated[
-        Optional[str], typer.Option("--type", help="Only modules supporting this type.")
+        str | None, typer.Option("--type", help="Only modules supporting this type.")
     ] = None,
     modules: ModulePathOpt = None,
 ) -> None:
@@ -77,7 +77,8 @@ def list_modules(
     except ModuleError as e:
         _fail(str(e))
     table = Table()
-    for col in ("id", "name", "difficulty", "types", "stage", "tags"):
+    table.add_column("id", no_wrap=True)
+    for col in ("name", "difficulty", "types", "stage", "tags"):
         table.add_column(col)
     for mod in registry.values():
         m = mod.meta
@@ -124,7 +125,7 @@ def init(
 @app.command()
 def validate(
     config: Path,
-    seed: Annotated[Optional[int], typer.Option(help="Override the config seed.")] = None,
+    seed: Annotated[int | None, typer.Option(help="Override the config seed.")] = None,
 ) -> None:
     """Check a config and show which challenges it would build."""
     cfg, challenges, seed = _plan(config, seed)
@@ -136,9 +137,9 @@ def validate(
 def build(
     config: Path,
     output: Annotated[
-        Optional[Path], typer.Option("--output", "-o", help="Default: out/<name>")
+        Path | None, typer.Option("--output", "-o", help="Default: out/<name>")
     ] = None,
-    seed: Annotated[Optional[int], typer.Option(help="Override the config seed.")] = None,
+    seed: Annotated[int | None, typer.Option(help="Override the config seed.")] = None,
     force: Annotated[bool, typer.Option(help="Overwrite the output directory.")] = False,
 ) -> None:
     """Build the CTF described by CONFIG."""
