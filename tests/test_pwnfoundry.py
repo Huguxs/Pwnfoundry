@@ -26,7 +26,7 @@ def make_cfg(**kw) -> CTFConfig:
 def test_builtin_modules_load(registry):
     assert {
         "web/sqli-login", "web/lfi-viewer", "web/cmdi-ping", "web/ssti-greeting",
-        "web/idor-invoices", "linux/suid-find", "linux/sudo-misconfig",
+        "web/idor-invoices", "web/xxe-stock", "linux/suid-find", "linux/sudo-misconfig",
     } <= set(
         registry
     )
@@ -106,11 +106,11 @@ def test_player_user_comes_from_first_foothold(tmp_path: Path):
 
 def test_rendered_jeopardy_apps_are_valid_python(tmp_path: Path):
     cfg = tmp_path / "all.yml"
-    cfg.write_text("name: a\ntype: jeopardy\nchallenges:\n  - pick: {category: web, count: 5}\n")
+    cfg.write_text("name: a\ntype: jeopardy\nchallenges:\n  - pick: {category: web, count: 6}\n")
     out = tmp_path / "out"
     assert runner.invoke(app, ["build", str(cfg), "-o", str(out)]).exit_code == 0
     apps = list(out.glob("challenges/*/app.py"))
-    assert len(apps) == 5
+    assert len(apps) == 6
     for p in apps:
         compile(p.read_text(), str(p), "exec")
 

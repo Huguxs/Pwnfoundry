@@ -1,0 +1,9 @@
+name: Stock checker
+category: web
+difficulty: medium
+description: |
+  Our warehouse API takes XML to check product stock. After a pentest, the dev
+  "fixed" it by rejecting any document that mentions SYSTEM. The flag is in /flag.txt.
+points: 200
+tags: [xxe, xml, file-read]
+ports: [5000]
