@@ -48,6 +48,8 @@ class ModuleMeta(BaseModel):
     tags: list[str] = []
     # boot2root: where this vuln sits in the attack chain
     stage: Stage | None = None
+    # boot2root foothold: the local user the player gets a shell as
+    user: str | None = None
     # jeopardy: ports exposed by the container
     ports: list[int] = []
     # ids of modules that must not be used together with this one

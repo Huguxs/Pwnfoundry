@@ -106,5 +106,8 @@ def resolve(cfg: CTFConfig, registry: dict[str, VulnModule], seed: int) -> list[
         stages = {c.module.meta.stage for c in challenges}
         if "foothold" not in stages:
             raise ResolveError("a boot2root needs at least one 'foothold' module")
+        for c in challenges:
+            if c.module.meta.stage == "foothold" and not c.module.meta.user:
+                raise ResolveError(f"foothold module {c.module.id} must declare 'user'")
 
     return challenges

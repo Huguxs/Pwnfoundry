@@ -44,13 +44,17 @@ end
 
 def build(cfg: CTFConfig, challenges: list[Challenge], outdir: Path) -> list[str]:
     roles_dir = outdir / "ansible" / "roles"
+    # privesc roles start from the user the first foothold gives (sudo rules, groups...)
+    player_user = next(c.module.meta.user for c in challenges if c.module.meta.stage == "foothold")
     roles = []
     for chal in challenges:
         mod = chal.module
         assert mod.ansible_dir is not None
         # roles are copied as-is: their *.j2 files are Ansible templates
         shutil.copytree(mod.ansible_dir, roles_dir / mod.role_name)
-        roles.append({"role": mod.role_name, "vars": {"flag": chal.flag}})
+        roles.append(
+            {"role": mod.role_name, "vars": {"flag": chal.flag, "player_user": player_user}}
+        )
 
     playbook = [
         {

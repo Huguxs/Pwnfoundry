@@ -8,3 +8,4 @@ tags: [command-injection, rce]
 ports: [5000]
 # boot2root: gives a shell as the "web" user, user flag in /home/web/user.txt
 stage: foothold
+user: web
