@@ -1,0 +1,10 @@
+name: Network diagnostics
+category: web
+difficulty: easy
+description: |
+  A handy page to ping hosts from the server. Semicolons are blocked, so it must be safe.
+points: 100
+tags: [command-injection, rce]
+ports: [5000]
+# boot2root: gives a shell as the "web" user, user flag in /home/web/user.txt
+stage: foothold
