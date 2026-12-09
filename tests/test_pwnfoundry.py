@@ -24,7 +24,10 @@ def make_cfg(**kw) -> CTFConfig:
 
 
 def test_builtin_modules_load(registry):
-    assert {"web/sqli-login", "web/lfi-viewer", "web/cmdi-ping", "linux/suid-find"} <= set(
+    assert {
+        "web/sqli-login", "web/lfi-viewer", "web/cmdi-ping", "web/ssti-greeting",
+        "web/idor-invoices", "linux/suid-find", "linux/sudo-misconfig",
+    } <= set(
         registry
     )
     assert registry["web/cmdi-ping"].types == ["jeopardy", "boot2root"]
@@ -80,6 +83,38 @@ def test_boot2root_orders_stages_and_needs_foothold(registry):
                 registry, 1)
 
 
+def test_foothold_modules_declare_user(registry):
+    for mod in registry.values():
+        if mod.meta.stage == "foothold":
+            assert mod.meta.user, mod.id
+
+
+def test_player_user_comes_from_first_foothold(tmp_path: Path):
+    cfg = tmp_path / "box.yml"
+    cfg.write_text(
+        "name: b\ntype: boot2root\nseed: 1\nchallenges:\n"
+        "  - module: web/ssti-greeting\n  - module: linux/sudo-misconfig\n"
+    )
+    out = tmp_path / "out"
+    assert runner.invoke(app, ["build", str(cfg), "-o", str(out)]).exit_code == 0
+    roles = yaml.safe_load((out / "ansible/playbook.yml").read_text())[0]["roles"]
+    assert roles[1] == {
+        "role": "linux_sudo_misconfig",
+        "vars": {"flag": roles[1]["vars"]["flag"], "player_user": "dev"},
+    }
+
+
+def test_rendered_jeopardy_apps_are_valid_python(tmp_path: Path):
+    cfg = tmp_path / "all.yml"
+    cfg.write_text("name: a\ntype: jeopardy\nchallenges:\n  - pick: {category: web, count: 5}\n")
+    out = tmp_path / "out"
+    assert runner.invoke(app, ["build", str(cfg), "-o", str(out)]).exit_code == 0
+    apps = list(out.glob("challenges/*/app.py"))
+    assert len(apps) == 5
+    for p in apps:
+        compile(p.read_text(), str(p), "exec")
+
+
 def test_build_jeopardy(tmp_path: Path):
     out = tmp_path / "out"
     res = runner.invoke(app, ["build", str(EXAMPLES / "jeopardy.yml"), "-o", str(out)])
@@ -106,8 +141,11 @@ def test_build_boot2root(tmp_path: Path):
     assert res.exit_code == 0, res.output
 
     playbook = yaml.safe_load((out / "ansible/playbook.yml").read_text())
-    roles = [r["role"] for r in playbook[0]["roles"]]
-    assert roles == ["web_cmdi_ping", "linux_suid_find"]
+    roles = playbook[0]["roles"]
+    assert roles[0]["role"] == "web_cmdi_ping"
+    assert roles[1]["role"] in {"linux_suid_find", "linux_sudo_misconfig"}
+    # privesc roles know which user the player lands as
+    assert all(r["vars"]["player_user"] == "web" for r in roles)
     assert (out / "ansible/roles/web_cmdi_ping/files/app.py").is_file()
     assert (out / "Vagrantfile").is_file()
 
