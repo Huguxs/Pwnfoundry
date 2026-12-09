@@ -1,0 +1,2 @@
+1. Get your badge at the front desk.
+2. Never store secrets in files at the root of the server.

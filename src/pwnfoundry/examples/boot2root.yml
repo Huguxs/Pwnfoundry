@@ -1,0 +1,18 @@
+# Pwnfoundry - boot2root machine
+# Build with: pwnfoundry build pwnfoundry.yml, then `vagrant up` in the output dir
+name: demo-box
+type: boot2root
+seed: 42
+flag_format: "PWNF{$token}"
+
+vm:
+  box: bento/ubuntu-24.04
+  memory: 1024
+  cpus: 1
+
+# Modules are applied in attack-chain order: foothold, then privesc.
+# The foothold flag is the user flag, the privesc flag is the root flag.
+challenges:
+  - module: web/cmdi-ping
+  - pick:
+      stage: privesc

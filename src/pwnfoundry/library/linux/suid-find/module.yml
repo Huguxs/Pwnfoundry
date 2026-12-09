@@ -1,0 +1,8 @@
+name: SUID find
+category: linux
+difficulty: easy
+description: |
+  /usr/bin/find has the SUID bit set. Use it to read the root flag in /root/root.txt.
+points: 100
+tags: [privesc, suid, gtfobins]
+stage: privesc

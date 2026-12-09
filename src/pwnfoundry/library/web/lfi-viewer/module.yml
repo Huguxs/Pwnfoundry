@@ -1,0 +1,9 @@
+name: Doc viewer
+category: web
+difficulty: easy
+description: |
+  Our internal documentation viewer only shows files from the docs folder.
+  The developer even added a filter against path traversal. The flag is in /flag.txt.
+points: 100
+tags: [lfi, path-traversal]
+ports: [5000]

@@ -1,0 +1,43 @@
+---
+# Foothold: SSTI greeting page served on port 8080 by the unprivileged "dev" user.
+- name: Install dependencies
+  ansible.builtin.apt:
+    name: [python3-flask]
+    update_cache: true
+
+- name: Create the dev user
+  ansible.builtin.user:
+    name: dev
+    shell: /bin/bash
+    create_home: true
+
+- name: Install the application
+  ansible.builtin.copy:
+    src: app.py
+    dest: /opt/greetings/app.py
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart greetings
+
+- name: Drop the user flag
+  ansible.builtin.copy:
+    content: "{{ flag }}\n"
+    dest: /home/dev/user.txt
+    owner: dev
+    group: dev
+    mode: "0400"
+
+- name: Install the systemd unit
+  ansible.builtin.template:
+    src: greetings.service.j2
+    dest: /etc/systemd/system/greetings.service
+    mode: "0644"
+  notify: Restart greetings
+
+- name: Enable and start the service
+  ansible.builtin.systemd_service:
+    name: greetings
+    enabled: true
+    state: started
+    daemon_reload: true

@@ -1,0 +1,43 @@
+---
+# Foothold: vulnerable ping page served on port 80 by the unprivileged "web" user.
+- name: Install dependencies
+  ansible.builtin.apt:
+    name: [python3-flask, iputils-ping]
+    update_cache: true
+
+- name: Create the web user
+  ansible.builtin.user:
+    name: web
+    shell: /bin/bash
+    create_home: true
+
+- name: Install the application
+  ansible.builtin.copy:
+    src: app.py
+    dest: /opt/pingapp/app.py
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart pingapp
+
+- name: Drop the user flag
+  ansible.builtin.copy:
+    content: "{{ flag }}\n"
+    dest: /home/web/user.txt
+    owner: web
+    group: web
+    mode: "0400"
+
+- name: Install the systemd unit
+  ansible.builtin.template:
+    src: pingapp.service.j2
+    dest: /etc/systemd/system/pingapp.service
+    mode: "0644"
+  notify: Restart pingapp
+
+- name: Enable and start the service
+  ansible.builtin.systemd_service:
+    name: pingapp
+    enabled: true
+    state: started
+    daemon_reload: true

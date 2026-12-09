@@ -1,0 +1,3 @@
+Welcome to the internal documentation.
+
+- onboarding.txt: first steps for new employees

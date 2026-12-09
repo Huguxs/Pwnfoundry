@@ -1,0 +1,11 @@
+name: Greeting cards
+category: web
+difficulty: medium
+description: |
+  Generate a personalized greeting card in one click. Our template engine makes it fast.
+points: 200
+tags: [ssti, jinja2, rce]
+ports: [5000]
+# boot2root: gives a shell as the "dev" user (port 8080), user flag in /home/dev/user.txt
+stage: foothold
+user: dev

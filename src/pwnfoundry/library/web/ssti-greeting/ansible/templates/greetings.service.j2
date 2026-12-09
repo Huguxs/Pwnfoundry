@@ -1,0 +1,12 @@
+[Unit]
+Description=Greeting cards web page
+After=network.target
+
+[Service]
+User=dev
+Environment=PORT=8080
+ExecStart=/usr/bin/python3 /opt/greetings/app.py
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

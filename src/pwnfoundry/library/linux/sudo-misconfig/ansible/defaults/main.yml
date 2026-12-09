@@ -1,0 +1,6 @@
+---
+# Set by Pwnfoundry from the foothold module's "user"
+player_user: web
+
+# One of these is allowed via sudo, picked with the flag as seed (all are on GTFOBins)
+sudo_binaries: [find, less, awk, tar, env, perl, vim, python3]

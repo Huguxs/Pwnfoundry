@@ -1,0 +1,14 @@
+---
+# Privesc: SUID bit on find (find . -exec /bin/sh -p \; -quit)
+- name: Set the SUID bit on find
+  ansible.builtin.file:
+    path: /usr/bin/find
+    mode: "4755"
+
+- name: Drop the root flag
+  ansible.builtin.copy:
+    content: "{{ flag }}\n"
+    dest: /root/root.txt
+    owner: root
+    group: root
+    mode: "0400"

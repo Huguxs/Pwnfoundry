@@ -1,0 +1,81 @@
+"""Billing portal. Vulnerability: IDOR, invoices are fetched by id without an owner check."""
+
+import random
+
+from flask import Flask, abort, redirect, render_template_string, request, session
+
+FLAG = {{ flag | tojson }}
+
+app = Flask(__name__)
+app.secret_key = {{ secret("session_key", 32) | tojson }}
+
+USERS = {
+    "guest": "guest",
+    "admin": {{ secret("admin_password", 32) | tojson }},
+}
+
+# Invoices 1..500 belong to random customers. The admin's one hides somewhere in there.
+rng = random.Random({{ secret("invoices", 8) | tojson }})
+ITEMS = ["Keyboard", "Mouse", "Monitor", "USB hub", "Webcam", "Headset", "Desk lamp"]
+INVOICES = {
+    i: {"owner": f"customer{rng.randint(100, 999)}", "item": rng.choice(ITEMS),
+        "amount": rng.randint(5, 900)}
+    for i in range(1, 501)
+}
+ADMIN_ID = rng.randint(1, 500)
+INVOICES[ADMIN_ID] = {"owner": "admin", "item": f"Secret project ({FLAG})", "amount": 13337}
+GUEST_IDS = rng.sample([i for i in INVOICES if i != ADMIN_ID], 3)
+for i in GUEST_IDS:
+    INVOICES[i]["owner"] = "guest"
+
+PAGE = """<!doctype html><title>Billing portal</title><h1>Billing portal</h1>
+{% raw %}{% if user %}<p>Logged in as {{ user }} - <a href="/logout">logout</a></p>{% endif %}
+{{ body | safe }}{% endraw %}"""
+
+LOGIN = """<form method="post" action="/login">
+<input name="username" placeholder="username">
+<input name="password" type="password" placeholder="password"><button>Login</button></form>"""
+
+
+@app.route("/")
+def index():
+    user = session.get("user")
+    if not user:
+        return render_template_string(PAGE, body=LOGIN)
+    mine = sorted(i for i, inv in INVOICES.items() if inv["owner"] == user)
+    links = "".join(f'<li><a href="/invoice?id={i}">Invoice #{i}</a></li>' for i in mine)
+    return render_template_string(PAGE, user=user, body=f"<h2>Your invoices</h2><ul>{links}</ul>")
+
+
+@app.route("/login", methods=["POST"])
+def login():
+    username = request.form.get("username", "")
+    if USERS.get(username) == request.form.get("password"):
+        session["user"] = username
+    return redirect("/")
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect("/")
+
+
+@app.route("/invoice")
+def invoice():
+    user = session.get("user")
+    if not user:
+        return redirect("/")
+    inv = INVOICES.get(request.args.get("id", type=int))
+    if inv is None:
+        abort(404)
+    # VULN: no check that inv["owner"] == user
+    body = (
+        f"<h2>Invoice</h2><p>Customer: {inv['owner']}</p>"
+        f"<p>Item: {inv['item']}</p><p>Amount: {inv['amount']} EUR</p>"
+    )
+    return render_template_string(PAGE, user=user, body=body)
+
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)
