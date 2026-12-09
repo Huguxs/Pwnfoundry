@@ -1,0 +1,9 @@
+name: Sudo misconfiguration
+category: linux
+difficulty: easy
+description: |
+  The admin let you run one harmless tool as root, without a password. Check `sudo -l`,
+  then read /root/root.txt.
+points: 100
+tags: [privesc, sudo, gtfobins]
+stage: privesc

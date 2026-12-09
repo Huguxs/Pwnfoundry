@@ -1,0 +1,27 @@
+---
+# Privesc: player_user may run one GTFOBins binary as root without a password.
+- name: Install sudo and the candidate binaries
+  ansible.builtin.apt:
+    name: [sudo, less, gawk, tar, perl, vim, python3]
+    update_cache: true
+
+- name: Pick the binary allowed through sudo
+  ansible.builtin.set_fact:
+    sudo_binary: "{{ sudo_binaries | random(seed=flag) }}"
+
+- name: Allow it without a password
+  ansible.builtin.copy:
+    content: "{{ player_user }} ALL=(root) NOPASSWD: /usr/bin/{{ sudo_binary }}\n"
+    dest: "/etc/sudoers.d/pwnfoundry-{{ player_user }}"
+    owner: root
+    group: root
+    mode: "0440"
+    validate: visudo -cf %s
+
+- name: Drop the root flag
+  ansible.builtin.copy:
+    content: "{{ flag }}\n"
+    dest: /root/root.txt
+    owner: root
+    group: root
+    mode: "0400"
