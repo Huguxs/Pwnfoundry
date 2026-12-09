@@ -1,0 +1,54 @@
+"""Legacy admin portal. Vulnerability: SQL injection in the login query."""
+
+import sqlite3
+
+from flask import Flask, render_template_string, request
+
+FLAG = {{ flag | tojson }}
+
+app = Flask(__name__)
+db = sqlite3.connect(":memory:", check_same_thread=False)
+db.executescript(
+    """
+    CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT, password TEXT);
+    INSERT INTO users (username, password) VALUES ('admin', '{{ secret("admin_password", 32) }}');
+    INSERT INTO users (username, password) VALUES ('guest', 'guest');
+    """
+)
+
+PAGE = """
+<!doctype html>
+<title>Admin portal</title>
+<h1>Admin portal v1.2</h1>
+{% raw %}{% if message %}<p>{{ message }}</p>{% endif %}
+{% if error %}<pre>{{ error }}</pre>{% endif %}{% endraw %}
+<form method="post">
+  <input name="username" placeholder="username">
+  <input name="password" type="password" placeholder="password">
+  <button>Login</button>
+</form>
+<p><small>Test account: guest / guest</small></p>
+"""
+
+
+@app.route("/", methods=["GET", "POST"])
+def login():
+    if request.method == "GET":
+        return render_template_string(PAGE)
+    username = request.form.get("username", "")
+    password = request.form.get("password", "")
+    # VULN: user input concatenated into the SQL query
+    query = f"SELECT username FROM users WHERE username = '{username}' AND password = '{password}'"
+    try:
+        row = db.execute(query).fetchone()
+    except sqlite3.Error as e:
+        return render_template_string(PAGE, error=f"{e}\n{query}")
+    if row is None:
+        return render_template_string(PAGE, message="Invalid credentials.")
+    if row[0] == "admin":
+        return render_template_string(PAGE, message=f"Welcome admin. {FLAG}")
+    return render_template_string(PAGE, message=f"Welcome {row[0]}. Nothing to see here.")
+
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)

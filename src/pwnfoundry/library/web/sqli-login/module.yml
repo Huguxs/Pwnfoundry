@@ -1,0 +1,9 @@
+name: Legacy admin portal
+category: web
+difficulty: easy
+description: |
+  An old admin portal is still online. Nobody remembers the admin password.
+  Log in as admin.
+points: 100
+tags: [sqli, auth-bypass]
+ports: [5000]

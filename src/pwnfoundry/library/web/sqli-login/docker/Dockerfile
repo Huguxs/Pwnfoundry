@@ -1,0 +1,8 @@
+FROM python:3.12-slim
+RUN pip install --no-cache-dir "flask==3.1.*" \
+ && useradd --system --uid 1000 ctf
+WORKDIR /app
+COPY app.py /app/app.py
+USER ctf
+EXPOSE 5000
+CMD ["python", "app.py"]
