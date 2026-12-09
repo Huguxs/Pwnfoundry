@@ -85,6 +85,7 @@ A module is a directory with a `module.yml` and one folder per backend. See
 | `web/sqli-login` | ✅ | |
 | `web/lfi-viewer` | ✅ | |
 | `web/idor-invoices` | ✅ | |
+| `web/xxe-stock` | ✅ | |
 | `web/cmdi-ping` | ✅ | foothold (`web`) |
 | `web/ssti-greeting` | ✅ | foothold (`dev`) |
 | `linux/suid-find` | | privesc |
@@ -92,7 +93,7 @@ A module is a directory with a `module.yml` and one folder per backend. See
 
 ## Roadmap
 
-- More modules (XXE, deserialization, pwn, crypto, cron/capabilities privesc…)
+- More modules (deserialization, pwn, crypto, cron/capabilities privesc…)
 - Static "file" challenges (crypto, forensics, reverse) without a container
 - Packer backend to export boot2root machines as OVA
 - Per-team flags and instances
