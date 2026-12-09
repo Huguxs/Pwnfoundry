@@ -32,6 +32,7 @@ author: you
 tags: [sqli, auth-bypass]
 ports: [5000]                   # jeopardy: container ports to expose
 stage: foothold                 # boot2root: foothold | privesc
+user: web                       # boot2root foothold: the user the player lands as
 conflicts: [web/other-module]   # never used together with these
 ```
 
@@ -56,10 +57,20 @@ write only to `/tmp`.
 ## Boot2root: the ansible/ folder
 
 It is a standard Ansible role, copied as-is (its `.j2` files are Ansible
-templates). The flag is passed as the `flag` variable:
+templates). Roles receive two variables:
 
-- a `foothold` module puts its flag where the first user can read it (`user.txt`)
-- a `privesc` module puts its flag in `/root/root.txt`
+| Variable | Value |
+|---|---|
+| `flag` | the flag of this module |
+| `player_user` | the `user` of the first foothold module: the account a privesc starts from |
+
+- a `foothold` module creates its `user` and puts its flag in `/home/<user>/user.txt`
+- a `privesc` module escalates from `player_user` (sudo rules, groups...) and puts
+  its flag in `/root/root.txt`
+- footholds that run a service must use distinct ports so they can share a machine
+
+For per-build randomness inside a role, seed Ansible's `random` filter with the flag,
+as `linux/sudo-misconfig` does: `{{ choices | random(seed=flag) }}`.
 
 To share code between the container and the role, symlink it, as
 `web/cmdi-ping/ansible/files/app.py` does.
