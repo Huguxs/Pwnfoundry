@@ -8,7 +8,6 @@ version = "0.1.0"
 description = "Build CTFs from a YAML file: pick your vulns, get Docker challenges or boot2root VMs."
 readme = "README.md"
 requires-python = ">=3.11"
-license = "MIT"
 dependencies = [
     "pydantic>=2.7",
     "pyyaml>=6.0",
