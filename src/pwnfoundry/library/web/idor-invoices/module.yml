@@ -1,0 +1,9 @@
+name: Billing portal
+category: web
+difficulty: easy
+description: |
+  Our customers can download their invoices online. Log in with guest / guest.
+  Rumor has it the admin bought something interesting.
+points: 100
+tags: [idor, access-control]
+ports: [5000]
