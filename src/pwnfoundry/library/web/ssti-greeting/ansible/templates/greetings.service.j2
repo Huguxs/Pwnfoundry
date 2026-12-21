@@ -5,6 +5,7 @@ After=network.target
 [Service]
 User=dev
 Environment=PORT=8080
+Environment=PF_THEME={{ theme | default('corp') }}
 ExecStart=/usr/bin/python3 /opt/greetings/app.py
 Restart=always
 

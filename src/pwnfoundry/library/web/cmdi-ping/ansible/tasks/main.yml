@@ -28,6 +28,15 @@
     mode: "0644"
   notify: Restart pingapp
 
+- name: Install the theme helper
+  ansible.builtin.copy:
+    src: theme.py
+    dest: /opt/pingapp/theme.py
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart pingapp
+
 - name: Drop the user flag
   ansible.builtin.copy:
     content: "{{ flag }}\n"

@@ -28,6 +28,15 @@
     mode: "0644"
   notify: Restart greetings
 
+- name: Install the theme helper
+  ansible.builtin.copy:
+    src: theme.py
+    dest: /opt/greetings/theme.py
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart greetings
+
 - name: Drop the user flag
   ansible.builtin.copy:
     content: "{{ flag }}\n"

@@ -8,6 +8,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from .modules import CTFType, Difficulty, Stage
+from .theme import THEME_NAMES
 
 
 class ConfigError(Exception):
@@ -71,6 +72,8 @@ class CTFConfig(BaseModel):
     base_port: int = Field(default=10000, ge=1024, le=65000)
     host: str = "localhost"
     module_paths: list[Path] = []
+    # cosmetic skin for web challenges; None/"random" = pick one per challenge from the seed
+    theme: str | None = None
     challenges: list[ChallengeEntry] = Field(min_length=1)
     export: Export = Export()
     vm: VMSettings = VMSettings()
@@ -79,6 +82,11 @@ class CTFConfig(BaseModel):
     def _check(self) -> CTFConfig:
         if "$token" not in self.flag_format:
             raise ValueError("flag_format must contain '$token'")
+        if self.theme is not None and self.theme != "random" and self.theme not in THEME_NAMES:
+            raise ValueError(
+                f"unknown theme '{self.theme}'; choose one of "
+                f"{', '.join(THEME_NAMES)}, or 'random'"
+            )
         return self
 
 

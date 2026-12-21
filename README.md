@@ -31,6 +31,7 @@ name: my-ctf
 type: jeopardy          # or boot2root
 seed: 1337              # same seed = same CTF; omit for a random one
 flag_format: "PWNF{$token}"
+theme: random           # web skin: bank | blog | corp | shop | random (per seed)
 
 challenges:
   - module: web/sqli-login       # a fixed module
@@ -46,6 +47,11 @@ export:
 
 Every random choice (picked modules, flags, passwords) derives from the seed, so a
 build is reproducible. The seed is written to `pwnfoundry.lock.json`.
+
+Web challenges are dressed in a cosmetic **theme** (`bank`, `blog`, `corp` or
+`shop`) picked from the seed, so the same vulnerability looks like a bank portal in
+one build and a shop in the next. Pin one with `theme:` in the config; the skin is
+purely visual and never changes how a challenge is solved.
 
 ## What you get
 

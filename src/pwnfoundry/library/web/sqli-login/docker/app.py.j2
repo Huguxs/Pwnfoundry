@@ -2,6 +2,7 @@
 
 import sqlite3
 
+import theme
 from flask import Flask, render_template_string, request
 
 FLAG = {{ flag | tojson }}
@@ -16,10 +17,7 @@ db.executescript(
     """
 )
 
-PAGE = """
-<!doctype html>
-<title>Admin portal</title>
-<h1>Admin portal v1.2</h1>
+INNER = """
 {% raw %}{% if message %}<p>{{ message }}</p>{% endif %}
 {% if error %}<pre>{{ error }}</pre>{% endif %}{% endraw %}
 <form method="post">
@@ -31,10 +29,16 @@ PAGE = """
 """
 
 
+def render(**kw):
+    inner = render_template_string(INNER, **kw)
+    return theme.page(inner, heading="Admin portal v1.2",
+                      lead="Sign in to manage the site.")
+
+
 @app.route("/", methods=["GET", "POST"])
 def login():
     if request.method == "GET":
-        return render_template_string(PAGE)
+        return render()
     username = request.form.get("username", "")
     password = request.form.get("password", "")
     # VULN: user input concatenated into the SQL query
@@ -42,12 +46,12 @@ def login():
     try:
         row = db.execute(query).fetchone()
     except sqlite3.Error as e:
-        return render_template_string(PAGE, error=f"{e}\n{query}")
+        return render(error=f"{e}\n{query}")
     if row is None:
-        return render_template_string(PAGE, message="Invalid credentials.")
+        return render(message="Invalid credentials.")
     if row[0] == "admin":
-        return render_template_string(PAGE, message=f"Welcome admin. {FLAG}")
-    return render_template_string(PAGE, message=f"Welcome {row[0]}. Nothing to see here.")
+        return render(message=f"Welcome admin. {FLAG}")
+    return render(message=f"Welcome {row[0]}. Nothing to see here.")
 
 
 if __name__ == "__main__":
