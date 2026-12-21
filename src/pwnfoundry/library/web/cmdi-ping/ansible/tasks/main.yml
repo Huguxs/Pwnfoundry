@@ -11,6 +11,14 @@
     shell: /bin/bash
     create_home: true
 
+- name: Create the application directory
+  ansible.builtin.file:
+    path: /opt/pingapp
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
 - name: Install the application
   ansible.builtin.copy:
     src: app.py
