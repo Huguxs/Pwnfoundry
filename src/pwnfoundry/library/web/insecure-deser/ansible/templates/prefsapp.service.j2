@@ -1,0 +1,12 @@
+[Unit]
+Description=Preference store web page
+After=network.target
+
+[Service]
+User=app
+Environment=PORT=8081
+ExecStart=/usr/bin/python3 /opt/prefs/app.py
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

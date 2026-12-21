@@ -88,12 +88,13 @@ A module is a directory with a `module.yml` and one folder per backend. See
 | `web/xxe-stock` | ✅ | |
 | `web/cmdi-ping` | ✅ | foothold (`web`) |
 | `web/ssti-greeting` | ✅ | foothold (`dev`) |
+| `web/insecure-deser` | ✅ | foothold (`app`) |
 | `linux/suid-find` | | privesc |
 | `linux/sudo-misconfig` | | privesc |
 
 ## Roadmap
 
-- More modules (deserialization, pwn, crypto, cron/capabilities privesc…)
+- More modules (pwn, crypto, cron/capabilities privesc…)
 - Static "file" challenges (crypto, forensics, reverse) without a container
 - Packer backend to export boot2root machines as OVA
 - Per-team flags and instances

@@ -26,7 +26,7 @@ def make_cfg(**kw) -> CTFConfig:
 def test_builtin_modules_load(registry):
     assert {
         "web/sqli-login", "web/lfi-viewer", "web/cmdi-ping", "web/ssti-greeting",
-        "web/idor-invoices", "web/xxe-stock", "linux/suid-find", "linux/sudo-misconfig",
+        "web/idor-invoices", "web/xxe-stock", "web/insecure-deser", "linux/suid-find", "linux/sudo-misconfig",
     } <= set(
         registry
     )

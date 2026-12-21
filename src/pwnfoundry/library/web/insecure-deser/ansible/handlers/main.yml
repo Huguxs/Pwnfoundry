@@ -1,0 +1,6 @@
+---
+- name: Restart prefsapp
+  ansible.builtin.systemd_service:
+    name: prefsapp
+    state: restarted
+    daemon_reload: true
