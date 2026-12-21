@@ -14,6 +14,7 @@ from ``pwnfoundry``.
 
 from __future__ import annotations
 
+import base64
 import os
 from pathlib import Path
 
@@ -95,6 +96,9 @@ a{{color:{accent};text-decoration:none}}
 a:hover{{text-decoration:underline}}
 header.pf{{background:{accent};color:#fff;padding:.9rem 1.2rem;
   display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap}}
+header.pf .logo{{width:28px;height:28px;border-radius:7px;background:rgba(255,255,255,.18);
+  display:inline-flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:1rem;margin-right:.1rem}}
 header.pf .brand{{font-size:1.25rem;font-weight:700}}
 header.pf .tagline{{opacity:.85;font-size:.85rem}}
 header.pf nav{{margin-left:auto;display:flex;gap:1rem;font-size:.9rem}}
@@ -115,6 +119,23 @@ footer.pf{{max-width:760px;margin:2rem auto 3rem;padding:0 1.2rem;
 """
 
 
+def _initial(brand: str) -> str:
+    return next((c for c in brand if c.isalnum()), "?").upper()
+
+
+def favicon(t: dict) -> str:
+    """A ``data:`` URI for a small SVG favicon in the theme's colours."""
+    svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64">'
+        f'<rect width="64" height="64" rx="14" fill="{t["accent"]}"/>'
+        '<text x="50%" y="50%" dy=".35em" text-anchor="middle" '
+        f'font-family="sans-serif" font-size="38" font-weight="bold" '
+        f'fill="#fff">{_initial(t["brand"])}</text></svg>'
+    )
+    b64 = base64.b64encode(svg.encode()).decode()
+    return f"data:image/svg+xml;base64,{b64}"
+
+
 def page(body: str, *, title: str = "", heading: str | None = None, lead: str = "") -> str:
     """Wrap an HTML ``body`` fragment in the active theme's chrome.
 
@@ -130,8 +151,10 @@ def page(body: str, *, title: str = "", heading: str | None = None, lead: str = 
         "<!doctype html>"
         f'<html lang="en"><head><meta charset="utf-8">'
         f'<meta name="viewport" content="width=device-width,initial-scale=1">'
+        f'<link rel="icon" href="{favicon(t)}">'
         f"<title>{title}</title><style>{style}</style></head><body>"
-        f'<header class="pf"><span class="brand">{t["brand"]}</span>'
+        f'<header class="pf"><span class="logo">{_initial(t["brand"])}</span>'
+        f'<span class="brand">{t["brand"]}</span>'
         f'<span class="tagline">{t["tagline"]}</span><nav>{nav}</nav></header>'
         f'<main class="pf">{head}<div class="card">{body}</div></main>'
         f'<footer class="pf">{t["footer"]}</footer>'
