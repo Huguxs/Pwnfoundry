@@ -27,6 +27,9 @@ packages = ["src/pwnfoundry"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "integration: builds and runs real containers; needs Docker (deselect with -m 'not integration')",
+]
 
 [tool.ruff]
 line-length = 100
