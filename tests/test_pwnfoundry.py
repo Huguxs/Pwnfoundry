@@ -28,7 +28,9 @@ def make_cfg(**kw) -> CTFConfig:
 def test_builtin_modules_load(registry):
     assert {
         "web/sqli-login", "web/lfi-viewer", "web/cmdi-ping", "web/ssti-greeting",
-        "web/idor-invoices", "web/xxe-stock", "web/insecure-deser", "linux/suid-find", "linux/sudo-misconfig",
+        "web/idor-invoices", "web/xxe-stock", "web/insecure-deser",
+        "linux/suid-find", "linux/sudo-misconfig",
+        "linux/cron-writable-script", "linux/capabilities",
     } <= set(
         registry
     )
@@ -137,7 +139,7 @@ def test_build_jeopardy(tmp_path: Path):
     assert ctfd["connection_info"].startswith("http://localhost:100")
 
 
-def test_build_boot2root(tmp_path: Path):
+def test_build_boot2root(tmp_path: Path, registry):
     out = tmp_path / "out"
     res = runner.invoke(app, ["build", str(EXAMPLES / "boot2root.yml"), "-o", str(out)])
     assert res.exit_code == 0, res.output
@@ -145,7 +147,8 @@ def test_build_boot2root(tmp_path: Path):
     playbook = yaml.safe_load((out / "ansible/playbook.yml").read_text())
     roles = playbook[0]["roles"]
     assert roles[0]["role"] == "web_cmdi_ping"
-    assert roles[1]["role"] in {"linux_suid_find", "linux_sudo_misconfig"}
+    privesc = {m.role_name for m in registry.values() if m.meta.stage == "privesc"}
+    assert roles[1]["role"] in privesc
     # privesc roles know which user the player lands as
     assert all(r["vars"]["player_user"] == "web" for r in roles)
     assert (out / "ansible/roles/web_cmdi_ping/files/app.py").is_file()

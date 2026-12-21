@@ -1,0 +1,9 @@
+name: Linux capabilities
+category: linux
+difficulty: easy
+description: |
+  No SUID binary, no sudo rule, yet one interpreter can still become root.
+  Look for file capabilities, then read /root/root.txt.
+points: 100
+tags: [privesc, capabilities, gtfobins]
+stage: privesc

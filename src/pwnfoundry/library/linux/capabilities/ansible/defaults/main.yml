@@ -1,0 +1,3 @@
+---
+# One of these gets cap_setuid+ep, picked with the flag as seed (all are on GTFOBins)
+cap_binaries: [python3, perl]

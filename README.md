@@ -97,10 +97,12 @@ A module is a directory with a `module.yml` and one folder per backend. See
 | `web/insecure-deser` | ✅ | foothold (`app`) |
 | `linux/suid-find` | | privesc |
 | `linux/sudo-misconfig` | | privesc |
+| `linux/cron-writable-script` | | privesc |
+| `linux/capabilities` | | privesc |
 
 ## Roadmap
 
-- More modules (pwn, crypto, cron/capabilities privesc…)
+- More modules (pwn, crypto, more privesc…)
 - Static "file" challenges (crypto, forensics, reverse) without a container
 - Packer backend to export boot2root machines as OVA
 - Per-team flags and instances
