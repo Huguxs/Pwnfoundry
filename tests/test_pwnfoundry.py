@@ -3,12 +3,14 @@ from pathlib import Path
 
 import pytest
 import yaml
+from pydantic import ValidationError
 from typer.testing import CliRunner
 
 from pwnfoundry.cli import EXAMPLES, app
 from pwnfoundry.config import CTFConfig, load_config
 from pwnfoundry.modules import discover
 from pwnfoundry.resolver import ResolveError, resolve
+from pwnfoundry.theme import THEME_NAMES
 
 runner = CliRunner()
 
@@ -26,7 +28,8 @@ def make_cfg(**kw) -> CTFConfig:
 def test_builtin_modules_load(registry):
     assert {
         "web/sqli-login", "web/lfi-viewer", "web/cmdi-ping", "web/ssti-greeting",
-        "web/idor-invoices", "web/xxe-stock", "linux/suid-find", "linux/sudo-misconfig",
+        "web/idor-invoices", "web/xxe-stock", "web/insecure-deser",
+        "linux/suid-find", "linux/sudo-misconfig",
         "linux/cron-writable-script", "linux/capabilities",
     } <= set(
         registry
@@ -155,3 +158,37 @@ def test_build_boot2root(tmp_path: Path, registry):
 def test_build_refuses_existing_output(tmp_path: Path):
     res = runner.invoke(app, ["build", str(EXAMPLES / "jeopardy.yml"), "-o", str(tmp_path)])
     assert res.exit_code == 1
+
+
+def test_theme_assigned_from_seed(registry):
+    cfg = make_cfg(challenges=[{"pick": {"category": "web", "count": 3}}])
+    challenges = resolve(cfg, registry, seed=1)
+    assert all(c.theme in THEME_NAMES for c in challenges)
+    # reproducible for a given seed
+    again = resolve(cfg, registry, seed=1)
+    assert [c.theme for c in challenges] == [c.theme for c in again]
+
+
+def test_theme_override_forces_every_challenge(registry):
+    cfg = make_cfg(theme="bank", challenges=[{"pick": {"category": "web", "count": 3}}])
+    assert {c.theme for c in resolve(cfg, registry, seed=1)} == {"bank"}
+
+
+def test_unknown_theme_rejected():
+    with pytest.raises(ValidationError):
+        CTFConfig.model_validate(
+            {"name": "t", "type": "jeopardy", "theme": "nope",
+             "challenges": [{"module": "web/sqli-login"}]}
+        )
+
+
+def test_jeopardy_build_injects_theme(tmp_path: Path):
+    out = tmp_path / "out"
+    cfg = tmp_path / "t.yml"
+    cfg.write_text("name: t\ntype: jeopardy\ntheme: blog\nchallenges:\n  - module: web/sqli-login\n")
+    assert runner.invoke(app, ["build", str(cfg), "-o", str(out)]).exit_code == 0
+    ctx = out / "challenges" / "web-sqli-login"
+    assert (ctx / "theme.py").is_file()
+    assert "COPY theme.py" in (ctx / "Dockerfile").read_text()
+    svc = yaml.safe_load((out / "compose.yml").read_text())["services"]["web-sqli-login"]
+    assert svc["environment"]["PF_THEME"] == "blog"

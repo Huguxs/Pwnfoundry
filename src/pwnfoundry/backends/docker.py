@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shutil
 from pathlib import Path
 
 import yaml
@@ -10,6 +11,7 @@ from ..config import CTFConfig
 from ..exporters import ctfd
 from ..render import render_tree
 from ..resolver import Challenge
+from ..theme import THEME_FILE
 
 
 def build(cfg: CTFConfig, challenges: list[Challenge], outdir: Path) -> list[str]:
@@ -25,6 +27,9 @@ def build(cfg: CTFConfig, challenges: list[Challenge], outdir: Path) -> list[str
             ctx_dir,
             {"flag": chal.flag, "secret": chal.secret, "module_id": mod.id},
         )
+        # the shared theme helper, so an app can `import theme` (its Dockerfile
+        # copies it in); harmless for modules that don't use it
+        shutil.copy(THEME_FILE, ctx_dir / "theme.py")
 
         ports = []
         for container_port in mod.meta.ports:
@@ -37,6 +42,7 @@ def build(cfg: CTFConfig, challenges: list[Challenge], outdir: Path) -> list[str
             "build": f"./challenges/{chal.slug}",
             "restart": "unless-stopped",
             "ports": ports,
+            "environment": {"PF_THEME": chal.theme},
             "read_only": True,
             "tmpfs": ["/tmp"],
             "cap_drop": ["ALL"],

@@ -54,6 +54,36 @@ Containers run with a read-only filesystem, a tmpfs on `/tmp`, no capabilities a
 `no-new-privileges`. Make the app work in that setup: run it as a non-root user and
 write only to `/tmp`.
 
+## Themes (web challenges)
+
+A web app can wrap its HTML in a believable skin (a bank, a blog, a shop, a
+corporate intranet…) so the same vulnerability looks different on each build. The
+skin is cosmetic only — never put the flag or anything solving-relevant in it.
+
+The build pipeline drops a shared `theme.py` into every build context and picks a
+theme from the seed (overridable with `theme:` in the config), passed to the app in
+the `PF_THEME` environment variable. To use it:
+
+```python
+import theme
+
+return theme.page(body_html, heading="Sign in", lead="Access your account")
+```
+
+`theme.page(body, *, title=None, heading=None, lead="")` returns a full HTML page
+with the active theme's header, nav and footer around `body`. `body` is inserted
+verbatim, so keep escaping any untrusted content yourself, exactly as before.
+
+For this to work:
+
+- the `Dockerfile` must copy the helper: `COPY theme.py /app/theme.py`;
+- a boot2root foothold role must install it next to its app
+  (`copy: {src: theme.py, dest: /opt/<app>/theme.py}`) and set
+  `Environment=PF_THEME={{ theme | default('corp') }}` in its systemd unit.
+
+See `web/sqli-login` (jeopardy) and `web/insecure-deser` (both backends) for the
+full pattern.
+
 ## Boot2root: the ansible/ folder
 
 It is a standard Ansible role, copied as-is (its `.j2` files are Ansible

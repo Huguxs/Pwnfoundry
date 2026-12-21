@@ -55,11 +55,13 @@ def _print_plan(cfg: CTFConfig, challenges: list[Challenge], seed: int) -> None:
     table.add_column("module")
     table.add_column("category")
     table.add_column("difficulty")
+    table.add_column("theme")
     table.add_column("stage" if cfg.type == "boot2root" else "points")
     for c in challenges:
         m = c.module.meta
         last = (m.stage or "") if cfg.type == "boot2root" else str(c.points)
-        table.add_row(c.module.id, m.category, m.difficulty, last)
+        theme = c.theme if m.category == "web" else ""
+        table.add_row(c.module.id, m.category, m.difficulty, theme, last)
     console.print(table)
 
 

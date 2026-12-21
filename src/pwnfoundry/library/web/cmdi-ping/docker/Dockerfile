@@ -6,6 +6,7 @@ RUN apt-get update \
  && useradd --system --uid 1000 ctf
 WORKDIR /app
 COPY app.py /app/app.py
+COPY theme.py /app/theme.py
 COPY --chmod=444 flag.txt /flag.txt
 USER ctf
 EXPOSE 5000

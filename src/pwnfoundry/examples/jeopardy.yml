@@ -7,6 +7,9 @@ type: jeopardy
 seed: 1337
 flag_format: "PWNF{$token}"
 
+# Cosmetic skin for web challenges: bank | blog | corp | shop | random (per seed)
+theme: random
+
 # Challenges are exposed on base_port, base_port+1, ...
 host: localhost
 base_port: 10000

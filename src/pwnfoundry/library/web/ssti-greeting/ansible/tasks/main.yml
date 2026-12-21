@@ -11,10 +11,27 @@
     shell: /bin/bash
     create_home: true
 
+- name: Create the application directory
+  ansible.builtin.file:
+    path: /opt/greetings
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
 - name: Install the application
   ansible.builtin.copy:
     src: app.py
     dest: /opt/greetings/app.py
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart greetings
+
+- name: Install the theme helper
+  ansible.builtin.copy:
+    src: theme.py
+    dest: /opt/greetings/theme.py
     owner: root
     group: root
     mode: "0644"

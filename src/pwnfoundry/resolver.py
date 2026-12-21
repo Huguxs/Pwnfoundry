@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 
 from .config import ChallengeEntry, CTFConfig, Pick
 from .modules import STAGE_ORDER, VulnModule
+from .theme import choose as choose_theme
 
 
 class ResolveError(Exception):
@@ -30,6 +31,7 @@ class Challenge:
     flag: str
     points: int
     seed: int
+    theme: str = ""
     context: dict = field(default_factory=dict)
 
     @property
@@ -92,12 +94,17 @@ def resolve(cfg: CTFConfig, registry: dict[str, VulnModule], seed: int) -> list[
         mod = registry[mid]
         token = derive(seed, mid, "flag")
         points = entry.points if entry and entry.points is not None else mod.meta.points
+        if cfg.theme and cfg.theme != "random":
+            theme = cfg.theme
+        else:
+            theme = choose_theme(derive(seed, mid, "theme"))
         challenges.append(
             Challenge(
                 module=mod,
                 flag=cfg.flag_format.replace("$token", token),
                 points=points,
                 seed=seed,
+                theme=theme,
             )
         )
 

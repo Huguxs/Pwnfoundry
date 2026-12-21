@@ -1,0 +1,60 @@
+---
+# Foothold: insecure pickle deserialization, served on port 8081 by the "app" user.
+- name: Install dependencies
+  ansible.builtin.apt:
+    name: [python3-flask]
+    update_cache: true
+
+- name: Create the app user
+  ansible.builtin.user:
+    name: app
+    shell: /bin/bash
+    create_home: true
+
+- name: Create the application directory
+  ansible.builtin.file:
+    path: /opt/prefs
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install the application
+  ansible.builtin.copy:
+    src: app.py
+    dest: /opt/prefs/app.py
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart prefsapp
+
+- name: Install the theme helper
+  ansible.builtin.copy:
+    src: theme.py
+    dest: /opt/prefs/theme.py
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart prefsapp
+
+- name: Drop the user flag
+  ansible.builtin.copy:
+    content: "{{ flag }}\n"
+    dest: /home/app/user.txt
+    owner: app
+    group: app
+    mode: "0400"
+
+- name: Install the systemd unit
+  ansible.builtin.template:
+    src: prefsapp.service.j2
+    dest: /etc/systemd/system/prefsapp.service
+    mode: "0644"
+  notify: Restart prefsapp
+
+- name: Enable and start the service
+  ansible.builtin.systemd_service:
+    name: prefsapp
+    enabled: true
+    state: started
+    daemon_reload: true

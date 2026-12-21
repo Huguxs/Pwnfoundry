@@ -3,6 +3,7 @@ blocks the SYSTEM keyword, so a PUBLIC external identifier still works."""
 
 import html
 
+import theme
 from flask import Flask, request
 from lxml import etree
 
@@ -10,15 +11,16 @@ app = Flask(__name__)
 
 STOCK = {"1": ("Keyboard", 42), "2": ("Mouse", 7), "3": ("Monitor", 0)}
 
-INDEX = """<!doctype html><title>Stock checker</title><h1>Stock checker API</h1>
-<p>POST an XML document to <code>/stock</code>:</p>
+INDEX_BODY = """<p>Check live stock levels by POSTing an XML document to
+<code>/stock</code>:</p>
 <pre>curl -X POST http://HOST/stock -H 'Content-Type: application/xml' \\
   -d '&lt;stockCheck&gt;&lt;productId&gt;1&lt;/productId&gt;&lt;/stockCheck&gt;'</pre>"""
 
 
 @app.route("/")
 def index():
-    return INDEX
+    return theme.page(INDEX_BODY, heading="Stock checker API",
+                      lead="Query our warehouse in real time.")
 
 
 @app.route("/stock", methods=["POST"])

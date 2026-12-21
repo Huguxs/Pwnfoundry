@@ -2,6 +2,7 @@
 
 import random
 
+import theme
 from flask import Flask, abort, redirect, render_template_string, request, session
 
 FLAG = {{ flag | tojson }}
@@ -28,8 +29,7 @@ GUEST_IDS = rng.sample([i for i in INVOICES if i != ADMIN_ID], 3)
 for i in GUEST_IDS:
     INVOICES[i]["owner"] = "guest"
 
-PAGE = """<!doctype html><title>Billing portal</title><h1>Billing portal</h1>
-{% raw %}{% if user %}<p>Logged in as {{ user }} - <a href="/logout">logout</a></p>{% endif %}
+INNER = """{% raw %}{% if user %}<p>Logged in as {{ user }} - <a href="/logout">logout</a></p>{% endif %}
 {{ body | safe }}{% endraw %}"""
 
 LOGIN = """<form method="post" action="/login">
@@ -37,14 +37,19 @@ LOGIN = """<form method="post" action="/login">
 <input name="password" type="password" placeholder="password"><button>Login</button></form>"""
 
 
+def page(**kw):
+    return theme.page(render_template_string(INNER, **kw), heading="Billing portal",
+                      lead="View and download your invoices.")
+
+
 @app.route("/")
 def index():
     user = session.get("user")
     if not user:
-        return render_template_string(PAGE, body=LOGIN)
+        return page(body=LOGIN)
     mine = sorted(i for i, inv in INVOICES.items() if inv["owner"] == user)
     links = "".join(f'<li><a href="/invoice?id={i}">Invoice #{i}</a></li>' for i in mine)
-    return render_template_string(PAGE, user=user, body=f"<h2>Your invoices</h2><ul>{links}</ul>")
+    return page(user=user, body=f"<h2>Your invoices</h2><ul>{links}</ul>")
 
 
 @app.route("/login", methods=["POST"])
@@ -74,7 +79,7 @@ def invoice():
         f"<h2>Invoice</h2><p>Customer: {inv['owner']}</p>"
         f"<p>Item: {inv['item']}</p><p>Amount: {inv['amount']} EUR</p>"
     )
-    return render_template_string(PAGE, user=user, body=body)
+    return page(user=user, body=body)
 
 
 if __name__ == "__main__":

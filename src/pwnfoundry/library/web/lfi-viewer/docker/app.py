@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+import theme
 from flask import Flask, abort, request
 
 app = Flask(__name__)
@@ -13,7 +14,8 @@ def index():
     links = "".join(
         f'<li><a href="/view?page={p.name}">{p.name}</a></li>' for p in sorted(DOCS.iterdir())
     )
-    return f"<!doctype html><title>Docs</title><h1>Internal docs</h1><ul>{links}</ul>"
+    return theme.page(f"<ul>{links}</ul>", heading="Internal docs",
+                      lead="Browse the knowledge base below.")
 
 
 @app.route("/view")
@@ -27,7 +29,7 @@ def view():
         content = open(f"{DOCS}/{page}").read()
     except OSError:
         abort(404)
-    return f"<!doctype html><title>{page}</title><pre>{content}</pre>"
+    return theme.page(f"<pre>{content}</pre>", title=page, heading=page)
 
 
 if __name__ == "__main__":

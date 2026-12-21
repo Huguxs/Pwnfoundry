@@ -31,6 +31,7 @@ name: my-ctf
 type: jeopardy          # or boot2root
 seed: 1337              # same seed = same CTF; omit for a random one
 flag_format: "PWNF{$token}"
+theme: random           # web skin: bank | blog | corp | shop | random (per seed)
 
 challenges:
   - module: web/sqli-login       # a fixed module
@@ -46,6 +47,11 @@ export:
 
 Every random choice (picked modules, flags, passwords) derives from the seed, so a
 build is reproducible. The seed is written to `pwnfoundry.lock.json`.
+
+Web challenges are dressed in a cosmetic **theme** (`bank`, `blog`, `corp` or
+`shop`) picked from the seed, so the same vulnerability looks like a bank portal in
+one build and a shop in the next. Pin one with `theme:` in the config; the skin is
+purely visual and never changes how a challenge is solved.
 
 ## What you get
 
@@ -88,6 +94,7 @@ A module is a directory with a `module.yml` and one folder per backend. See
 | `web/xxe-stock` | ✅ | |
 | `web/cmdi-ping` | ✅ | foothold (`web`) |
 | `web/ssti-greeting` | ✅ | foothold (`dev`) |
+| `web/insecure-deser` | ✅ | foothold (`app`) |
 | `linux/suid-find` | | privesc |
 | `linux/sudo-misconfig` | | privesc |
 | `linux/cron-writable-script` | | privesc |
@@ -95,7 +102,7 @@ A module is a directory with a `module.yml` and one folder per backend. See
 
 ## Roadmap
 
-- More modules (deserialization, pwn, crypto, more privesc…)
+- More modules (pwn, crypto, more privesc…)
 - Static "file" challenges (crypto, forensics, reverse) without a container
 - Packer backend to export boot2root machines as OVA
 - Per-team flags and instances

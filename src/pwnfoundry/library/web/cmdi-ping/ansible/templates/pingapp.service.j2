@@ -5,6 +5,7 @@ After=network.target
 [Service]
 User=web
 Environment=PORT=80
+Environment=PF_THEME={{ theme | default('corp') }}
 AmbientCapabilities=CAP_NET_BIND_SERVICE
 ExecStart=/usr/bin/python3 /opt/pingapp/app.py
 Restart=always

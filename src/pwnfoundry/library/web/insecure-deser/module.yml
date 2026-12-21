@@ -1,0 +1,12 @@
+name: Preference store
+category: web
+difficulty: medium
+description: |
+  Set your theme and language; the site remembers them in a cookie between visits.
+  How does it pack a whole preferences object into one string?
+points: 200
+tags: [insecure-deserialization, pickle, rce]
+ports: [5000]
+# boot2root: gives a shell as the "app" user (port 8081), user flag in /home/app/user.txt
+stage: foothold
+user: app
