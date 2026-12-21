@@ -1,0 +1,9 @@
+name: Writable cron script
+category: linux
+difficulty: easy
+description: |
+  Root runs a maintenance script every minute, and someone got careless with its
+  owner. Find the job, then read /root/root.txt.
+points: 100
+tags: [privesc, cron]
+stage: privesc

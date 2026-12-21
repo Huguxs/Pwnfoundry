@@ -1,0 +1,12 @@
+#!/bin/bash
+# {{ cron_job.name }}: run by root every minute from /etc/cron.d/{{ cron_job.name }}
+set -u
+{% if cron_job.name == 'backup' %}
+tar -czf /var/backups/home.tar.gz /home 2>/dev/null
+{% elif cron_job.name == 'logrotate-app' %}
+find /var/log -name '*.log' -size +10M -exec truncate -s 0 {} \;
+{% elif cron_job.name == 'cleanup' %}
+find /tmp -type f -mmin +60 -delete 2>/dev/null
+{% else %}
+uptime > /var/log/healthcheck.log
+{% endif %}

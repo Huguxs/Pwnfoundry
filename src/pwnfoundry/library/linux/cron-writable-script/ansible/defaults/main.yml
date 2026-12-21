@@ -1,0 +1,10 @@
+---
+# Set by Pwnfoundry from the foothold module's "user"
+player_user: web
+
+# One of these jobs is installed, picked with the flag as seed
+cron_jobs:
+  - {name: backup, path: /opt/backup/backup.sh}
+  - {name: logrotate-app, path: /usr/local/bin/rotate-logs.sh}
+  - {name: cleanup, path: /opt/scripts/cleanup-tmp.sh}
+  - {name: healthcheck, path: /usr/local/sbin/healthcheck.sh}
